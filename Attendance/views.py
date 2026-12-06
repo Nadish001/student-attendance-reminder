@@ -1,0 +1,52 @@
+# attendance/views.py
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+from django.utils import timezone
+
+from .models import *
+
+
+def is_working_day(day):
+    return day.weekday() in settings.ATTENDANCE_WORKING_WEEKDAYS and not Holiday.objects.filter(date=day).exists()
+
+
+@login_required
+def mark_attendance(request):
+    user, today = request.user, timezone.localdate()
+    me = getattr(user, "student", None)
+    trainer = getattr(user, "trainer", None)
+
+    if request.method == "POST":
+        # Who is being marked: a student only marks themselves, a trainer only their own students.
+        student = None
+        if me:
+            student = me
+        elif trainer and trainer.is_active:
+            student_id = request.POST.get("student_id", "")
+            student = trainer.students.filter(pk=student_id).first() if student_id.isdigit() else None
+
+        if student is None:
+            messages.error(request, "You cannot mark attendance for this student.")
+        elif not student.is_active:
+            messages.error(request, "Student is inactive.")
+        elif not is_working_day(today):
+            messages.error(request, "No attendance is expected today.")
+        else:
+            _, created = Attendance.objects.get_or_create(
+                student=student, date=today, defaults={"marked_by": user})
+            if created:
+                messages.success(request, f"Attendance marked for {student.name}.")
+            else:
+                messages.error(request, f"Attendance already marked today for {student.name}.")
+        return redirect("mark-attendance")
+
+    # GET: show the page
+    context = {"today": today, "student": me, "trainer": trainer}
+    if me:
+        context["already_marked"] = Attendance.objects.filter(student=me, date=today).exists()
+    elif trainer:
+        marked = set(Attendance.objects.filter(date=today).values_list("student_id", flat=True))
+        context["students"] = [(s, s.pk in marked) for s in trainer.students.filter(is_active=True)]
+    return render(request, "mark_attendance.html", context)
