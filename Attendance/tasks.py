@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
 from django.utils import timezone
 
-from .models import NotificationLog, NotificationSettings, Student
+from .models import NotificationLog, Student
 from .views import is_working_day
 
 
@@ -89,9 +89,8 @@ def daily_attendance_report():
         queued += 1
 
     if unassigned:
-        admin_email = NotificationSettings.load().admin_email
-        emails = [admin_email] if admin_email else list(
-            get_user_model().objects.filter(is_superuser=True).exclude(email="").values_list("email", flat=True))
+        emails = get_user_model().objects.filter(is_superuser=True).exclude(email="") \
+                                 .values_list("email", flat=True)
         names = "\n".join(f"  {i}. {s.name}" for i, s in enumerate(unassigned, 1))
         for email in emails:
             send_notification_email.delay(
@@ -101,20 +100,3 @@ def daily_attendance_report():
                 today.isoformat())
             queued += 1
     return f"{queued} report emails queued"
-
-
-
-from django.conf import settings
-from django_celery_beat.models import CrontabSchedule, PeriodicTask
-
-
-def sync_schedule(cfg):
-    """Mirror the admin's times into the Celery Beat schedule."""
-    jobs = (("attendance-reminder", "Attendance.tasks.daily_attendance_check", cfg.reminder_time),
-            ("attendance-report", "Attendance.tasks.daily_attendance_report", cfg.report_time))
-    for name, task, t in jobs:
-        cron, _ = CrontabSchedule.objects.get_or_create(
-            minute=str(t.minute), hour=str(t.hour), day_of_week="*", day_of_month="*",
-            month_of_year="*", timezone=settings.TIME_ZONE)
-        PeriodicTask.objects.update_or_create(
-            name=name, defaults={"task": task, "crontab": cron, "enabled": True})

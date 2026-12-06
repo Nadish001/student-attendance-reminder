@@ -1,9 +1,8 @@
 from django.contrib import admin
-
-from .models import Attendance, Holiday, NotificationLog, NotificationSettings, Student, Trainer
-
-admin.site.register([Trainer, Holiday])
-
+from .models import Attendance, Holiday, NotificationLog, Student, Trainer
+# admin.site.register([Trainer, Holiday])
+admin.site.register(Trainer)
+admin.site.register(Holiday)
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
@@ -16,15 +15,6 @@ class StudentAdmin(admin.ModelAdmin):
 class AttendanceAdmin(admin.ModelAdmin):
     list_display = ("student", "date", "marked_by", "marked_at")
     list_filter = ("date",)
-
-
-@admin.register(NotificationSettings)
-class NotificationSettingsAdmin(admin.ModelAdmin):
-    def has_add_permission(self, request):
-        return not NotificationSettings.objects.exists()   # only one row
-
-    def has_delete_permission(self, request, obj=None):
-        return False
 
 
 @admin.register(NotificationLog)

@@ -1,7 +1,4 @@
-from datetime import time
-
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
 from django.db import models
 
 User = get_user_model()
@@ -49,34 +46,6 @@ class Holiday(models.Model):
 
     def __str__(self):
         return f"{self.date} {self.name}".strip()
-
-
-class NotificationSettings(models.Model):
-    """Single row, edited by the admin."""
-    reminder_time = models.TimeField(default=time(16, 0))
-    report_time = models.TimeField(default=time(18, 0))
-    admin_email = models.EmailField(blank=True, help_text="Receives students who have no trainer.")
-
-    class Meta:
-        verbose_name_plural = "Notification settings"
-
-    def clean(self):
-        if self.report_time <= self.reminder_time:
-            raise ValidationError({"report_time": "Report time must be later than the reminder time."})
-
-    def save(self, *args, **kwargs):
-        from .tasks import sync_schedule    # imported here to avoid a circular import
-        self.pk = 1                         # keep it a single row
-        self.clean()
-        super().save(*args, **kwargs)
-        sync_schedule(self)                 # creates/updates the Celery Beat entries
-
-    @classmethod
-    def load(cls):
-        return cls.objects.get_or_create(pk=1)[0]
-
-    def __str__(self):
-        return f"Reminder {self.reminder_time:%H:%M}, report {self.report_time:%H:%M}"
 
 
 class NotificationLog(models.Model):
