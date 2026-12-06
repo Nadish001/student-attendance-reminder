@@ -171,4 +171,4 @@ CELERY_BEAT_MAX_LOOP_INTERVAL = 5                # new
 LOGIN_URL = "/admin/login/"
 TIME_ZONE = "Asia/Kolkata"
 USE_TZ = True
-ATTENDANCE_WORKING_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
+

@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
@@ -8,7 +7,9 @@ from .models import Attendance, Holiday
 
 
 def is_working_day(day):
-    return day.weekday() in settings.ATTENDANCE_WORKING_WEEKDAYS and not Holiday.objects.filter(date=day).exists()
+    return not Holiday.objects.filter(date=day).exists()
+
+
 
 
 @login_required
