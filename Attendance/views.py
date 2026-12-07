@@ -2,15 +2,33 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils import timezone
-
+from django.contrib.auth import authenticate,login,logout
+from django.core.mail import send_mail
+from django.conf import settings
 from .models import Attendance, Holiday
 
 
 def is_working_day(day):
     return not Holiday.objects.filter(date=day).exists()
 
+def loginpage(request):
+    if request.method =='POST':
+        n1=request.POST.get('n1')
+        p1=request.POST.get('p1')
+        # print(n1,p1)
+        user = authenticate(request,username=n1,password=p1)
+        if user:
+            login(request,user)
+            messages.success(request,"user loggedIn successfully ")
+            return redirect(mark_attendance)
+        else:
+            print("invalid creditential")
+    return render(request,'loginpage.html')
 
-
+def logoutpage(request):
+    logout(request)
+    messages.success(request,"user logged out successfully ")
+    return redirect(loginpage)
 
 @login_required
 def mark_attendance(request):

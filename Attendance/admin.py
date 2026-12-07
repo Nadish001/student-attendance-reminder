@@ -1,9 +1,9 @@
 from django.contrib import admin
-from .models import Attendance, Holiday, NotificationLog, Student, Trainer
+from .models import *
 # admin.site.register([Trainer, Holiday])
 admin.site.register(Trainer)
 admin.site.register(Holiday)
-
+admin.site.register(Profile)
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
     list_display = ("name", "email", "trainer", "is_active")
