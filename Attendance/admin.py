@@ -3,7 +3,7 @@ from .models import *
 # admin.site.register([Trainer, Holiday])
 admin.site.register(Trainer)
 admin.site.register(Holiday)
-admin.site.register(Profile)
+
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
     list_display = ("name", "email", "trainer", "is_active")

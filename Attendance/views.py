@@ -11,6 +11,13 @@ from .models import Attendance, Holiday
 def is_working_day(day):
     return not Holiday.objects.filter(date=day).exists()
 
+# def homepage(request):
+#     if request.method == 'POST':
+#         return redirect(loginpage)
+    
+#     return render (request,'home.html')
+
+
 def loginpage(request):
     if request.method =='POST':
         n1=request.POST.get('n1')
