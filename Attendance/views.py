@@ -49,4 +49,4 @@ def mark_attendance(request):
     elif trainer:
         marked = set(Attendance.objects.filter(date=today).values_list("student_id", flat=True))
         context["students"] = [(s, s.pk in marked) for s in trainer.students.filter(is_active=True)]
-    return render(request, "attendance/mark_attendance.html", context)
+    return render(request, "mark_attendance.html", context)
